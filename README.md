@@ -1,26 +1,67 @@
-# ParcelTrack — every parcel, one dashboard
+# ParcelTrack
 
-Track **Steadfast, RedX and Pathao** parcels side by side. Built for
-Facebook sellers who juggle three courier tabs.
+One dashboard for courier parcels, made for Facebook sellers in Bangladesh who switch between several courier panels.
 
-## Run it
+## Features
+
+- Add a parcel by courier and tracking ID
+- Statuses: pending, in transit, delivered, returned and cancelled
+- Refresh the status of saved parcels
+- Demo courier that works without any API key
+
+## Getting started
+
+You need Node.js 20.9 or newer.
 
 ```bash
+git clone https://github.com/0xzahed/parceltrack.git
+cd parceltrack
 npm install
-cp .env.example .env   # optional — MongoDB storage + live Steadfast API
-npm run dev            # http://localhost:3000
+npm run dev
 ```
 
-Without `MONGODB_URI` parcels are kept in memory (demo mode).
-Without Steadfast keys, use the **Demo** courier — RedX/Pathao fetchers are
-stubbed in `lib/couriers.ts` with exact integration points.
+Open http://localhost:3000 and use the demo data button to fill the dashboard.
 
-## Product notes
+## Configuration
 
-- Status pipeline: `pending → in_transit → delivered`, plus `returned/cancelled`.
-- Stats cards update live from the same list endpoint.
-- `POST /api/parcels/seed` loads 3 demo parcels for client demos.
+Everything is optional. To change a setting, create a `.env.local` file in the project root:
 
-## Stack
+```bash
+MONGODB_URI=mongodb://localhost:27017/parceltrack
+STEADFAST_API_KEY=your_key
+STEADFAST_SECRET_KEY=your_secret
+```
 
-Next.js 16 · React 19 · TypeScript · Tailwind v4 · Mongoose (optional)
+Without `MONGODB_URI` the app keeps data in memory, so it resets when the server restarts.
+
+## Courier support
+
+| Courier | Status |
+|---|---|
+| Demo | Works without keys, returns sample statuses |
+| Steadfast | Uses the Steadfast API, needs your merchant keys |
+| RedX, Pathao | Not connected yet. Add the fetcher in `lib/couriers.ts` |
+
+## API
+
+| Route | Methods | Purpose |
+|---|---|---|
+| `/api/parcels` | GET, POST, DELETE | List, add and remove parcels |
+| `/api/parcels/refresh` | POST | Fetch the latest status |
+| `/api/parcels/seed` | POST | Add demo parcels |
+
+## Project structure
+
+```text
+app/       dashboard page and API routes
+lib/       business rules, storage and database connection
+models/    Mongoose schemas
+```
+
+## Good to know
+
+- There is no login yet. Add authentication before putting real customer data in it or hosting it publicly.
+
+## Built with
+
+Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Mongoose.
